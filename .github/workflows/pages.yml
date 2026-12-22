@@ -1,4 +1,4 @@
-# Builds the web version and publishes it to https://0danylo.github.io/charted/
+# Publishes the web version in site/ to https://0danylo.github.io/charted/
 name: Web
 
 on:
@@ -16,22 +16,16 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  upload:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: 3.24.3
-          channel: stable
-          cache: true
-      - run: flutter build web --release --base-href /charted/
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: build/web
+          path: site
 
   deploy:
-    needs: build
+    needs: upload
     runs-on: ubuntu-latest
     environment:
       name: github-pages
