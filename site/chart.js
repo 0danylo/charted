@@ -27,13 +27,14 @@ function niceStep(raw) {
   return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
 }
 
-function valueTicks(lo, hi, count) {
+function valueTicks(lo, hi, count, whole) {
   if (lo === hi) {
     const pad = Math.abs(lo) * 0.05 || 1;
     lo -= pad;
     hi += pad;
   }
-  const step = niceStep((hi - lo) / Math.max(1, count));
+  // whole numbers only get whole-number ticks
+  const step = Math.max(niceStep((hi - lo) / Math.max(1, count)), whole ? 1 : 0);
   const first = Math.floor(lo / step), last = Math.ceil(hi / step);
   const decimals = Math.max(0, -Math.floor(Math.log10(step)));
   const compact = Math.max(Math.abs(first * step), Math.abs(last * step)) >= 10000;
@@ -158,7 +159,7 @@ export class Chart {
 
     let lo = Infinity, hi = -Infinity;
     for (const p of points) { lo = Math.min(lo, p.v); hi = Math.max(hi, p.v); }
-    const vt = valueTicks(lo, hi, Math.max(2, Math.floor(plotH / 56)));
+    const vt = valueTicks(lo, hi, Math.max(2, Math.floor(plotH / 56)), points.every((p) => Number.isInteger(p.v)));
 
     measure.font = '12px ' + getComputedStyle(document.body).getPropertyValue('--mono');
     const labelW = Math.max(...vt.ticks.map((t) => measure.measureText(t.label).width));
@@ -184,7 +185,7 @@ export class Chart {
     svgEl('line', { class: 'axis', x1: left, x2: W - right, y1: base, y2: base }, grid);
 
     let lastEnd = -Infinity, prev = null;
-    for (const t of timeTicks(t0, t1, Math.max(2, Math.floor(plotW / 95)))) {
+    for (const t of timeTicks(t0, t1, Math.max(2, Math.floor(plotW / 80)))) {
       const label = timeLabel(t, prev);
       const w = measure.measureText(label).width;
       const xx = x(t);

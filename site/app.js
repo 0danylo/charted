@@ -1,9 +1,11 @@
 import { Chart, sparkline, formatValue, formatDate, formatTime } from './chart.js';
+import { exampleGraphs } from './examples.js';
 
 // Saved in the same text format as the app's data.txt: a "<name> <style>" line, one
 // "<milliseconds> <value>" line per value, and a blank line after each graph.
 const KEY = 'charted.data';
 const SELECTED = 'charted.selected';
+const EXAMPLES = 'charted.examples';   // names of the example graphs, while they are here
 const STYLES = ['line', 'lineWithPoints', 'points', 'step'];
 
 const $ = (id) => document.getElementById(id);
@@ -38,7 +40,24 @@ const sorted = (g) => [...g.values].sort((a, b) => a[0] - b[0]);
 const pointsOf = (g) => sorted(g).map(([t, v]) => ({ t, v }));
 
 let graphs = parse(localStorage.getItem(KEY) || '');
+// A first visit starts with example graphs so there is something to look at.
+if (localStorage.getItem(KEY) === null) addExamples();
 let current = graphs.find((g) => g.name === localStorage.getItem(SELECTED)) || graphs[0] || null;
+
+function addExamples() {
+  const examples = exampleGraphs();
+  graphs.push(...examples);
+  localStorage.setItem(EXAMPLES, JSON.stringify(examples.map((g) => g.name)));
+  save();
+}
+
+function exampleNames() {
+  try {
+    return JSON.parse(localStorage.getItem(EXAMPLES)) || [];
+  } catch {
+    return [];
+  }
+}
 
 function save() {
   try {
@@ -132,6 +151,10 @@ function renderGraph() {
 // --- graph list -----------------------------------------------------------
 
 function renderList() {
+  const examples = exampleNames();
+  const anyExamples = graphs.some((g) => examples.includes(g.name));
+  if (examples.length && !anyExamples) localStorage.removeItem(EXAMPLES);
+  $('examples-note').hidden = !anyExamples;
   $('graphs').replaceChildren(...graphs.map((g) => {
     const li = document.createElement('li');
     const b = document.createElement('button');
@@ -267,6 +290,22 @@ delGraph.addEventListener('click', () => {
   if (!current) newName.focus();
 });
 
+// --- examples -------------------------------------------------------------
+
+$('remove-examples').addEventListener('click', () => {
+  const examples = exampleNames();
+  graphs = graphs.filter((g) => !examples.includes(g.name));
+  localStorage.removeItem(EXAMPLES);
+  save();
+  select(graphs.includes(current) ? current : graphs[0] || null);
+  if (!current) newName.focus();
+});
+
+$('load-examples').addEventListener('click', () => {
+  addExamples();
+  select(graphs[0]);
+});
+
 // --- backup ---------------------------------------------------------------
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -306,6 +345,7 @@ $('import-file').addEventListener('change', async (e) => {
 
 // Another tab changed the data.
 window.addEventListener('storage', (e) => {
+  if (e.key === EXAMPLES) renderList();
   if (e.key !== KEY) return;
   const name = current?.name;
   graphs = parse(e.newValue || '');

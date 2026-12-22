@@ -22,6 +22,7 @@
     <section>
       <h2>Graphs</h2>
       <ul class="graphs" id="graphs"></ul>
+      <p class="hint" id="examples-note" hidden>These are example graphs. <button class="linkish" type="button" id="remove-examples">Remove examples</button></p>
       <form class="pair" id="new-graph" autocomplete="off">
         <input type="text" id="new-name" placeholder="New graph name" maxlength="80" aria-label="New graph name">
         <button class="btn" type="submit" id="create" disabled>Create</button>
@@ -72,6 +73,7 @@
     <div class="empty" id="no-graphs" hidden>
       <p><b>No graphs yet</b></p>
       <p>Name one under Graphs to start.</p>
+      <p><button class="btn" type="button" id="load-examples">Load example graphs</button></p>
     </div>
 
     <div class="graph" id="graph" hidden>
