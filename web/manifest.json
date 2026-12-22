@@ -1,11 +1,11 @@
 {
-	"name": "charted",
-	"short_name": "charted",
+	"name": "Charted",
+	"short_name": "Charted",
 	"start_url": ".",
 	"display": "standalone",
-	"background_color": "#0175C2",
-	"theme_color": "#0175C2",
-	"description": "A new Flutter project.",
+	"background_color": "#1f1f1f",
+	"theme_color": "#1f1f1f",
+	"description": "Track and plot numbers over time",
 	"orientation": "portrait-primary",
 	"prefer_related_applications": false,
 	"icons": [
