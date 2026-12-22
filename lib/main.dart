@@ -1,8 +1,11 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:charted/file_util.dart';
 import 'package:charted/graph_card.dart';
 import 'package:charted/graph_dialog.dart';
+import 'package:charted/storage.dart';
 import 'package:charted/style_util.dart';
 
 void main() {
@@ -21,7 +24,7 @@ class App extends StatelessWidget {
         return state;
       },
       child: MaterialApp(
-        title: 'Chartnote',
+        title: 'Charted',
         theme: ThemeData(
           useMaterial3: true,
           colorScheme: ColorScheme.fromSeed(seedColor: blue),
@@ -41,27 +44,33 @@ class MainPage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: darkColor,
-      body: ListView(children: [
-        for (var name in appState.names)
-          GraphCard(
-            name: name,
-            type: appState.types[name]!,
-            data: appState.data[name]!,
-          ),
-        getPadding(5),
-        Center(
-          child: IconButton(
-            onPressed: () => makeGraphDialog(
-                context, appState.names, appState.types, appState.data),
-            style: buttonStyle.copyWith(
-              iconColor: WidgetStateProperty.resolveWith(
-                (states) => Theme.of(context).colorScheme.primary,
-              ),
-            ),
-            icon: const Icon(Icons.add, size: 30),
-          ),
-        )
-      ]),
+      // On wide screens (web, desktop) keep a phone-width column in the middle.
+      body: LayoutBuilder(
+        builder: (context, constraints) => ListView(
+            padding: EdgeInsets.symmetric(
+                horizontal: max(0, (constraints.maxWidth - 480) / 2)),
+            children: [
+              for (var name in appState.names)
+                GraphCard(
+                  name: name,
+                  type: appState.types[name]!,
+                  data: appState.data[name]!,
+                ),
+              getPadding(5),
+              Center(
+                child: IconButton(
+                  onPressed: () => makeGraphDialog(
+                      context, appState.names, appState.types, appState.data),
+                  style: buttonStyle.copyWith(
+                    iconColor: WidgetStateProperty.resolveWith(
+                      (states) => Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+                  icon: const Icon(Icons.add, size: 30),
+                ),
+              )
+            ]),
+      ),
     );
   }
 }
@@ -76,9 +85,7 @@ class MainPageState extends ChangeNotifier {
   }
 
   loadFile() async {
-    final file = await localFile;
-
-    if (await file.exists()) {
+    if (await dataExists()) {
       var contents = await readFile();
       final graphs = contents.split('\n\n');
 

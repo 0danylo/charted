@@ -7,7 +7,7 @@ Charted is a simple Material app that creates graphs of data over time.
 
 The interface is a single scrollable page and data is backed up locally in a legible file called "data.txt".
 
-APK available in Releases.
+APK available in Releases. A web version runs at https://0danylo.github.io/charted/ and keeps its data in the browser.
 
 <p float="left">
   <img src="https://github.com/0danylo/charted/assets/29526662/ae702b10-c7d1-43a2-996f-6784135fce4e" width="200" hspace="10" />

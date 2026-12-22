@@ -1,6 +1,5 @@
-import 'dart:io';
-import 'package:path_provider/path_provider.dart';
 import 'package:charted/graph_card.dart';
+import 'package:charted/storage.dart';
 
 getNameIndex(contents, name) {
   var row = '';
@@ -13,26 +12,14 @@ getNameIndex(contents, name) {
   return contents.indexOf(row);
 }
 
-get localFile async {
-  final path = (await getApplicationDocumentsDirectory()).path;
-  return File('$path/data.txt');
-}
-
-readFile() async {
-  final file = await localFile;
-  final contents = await file.readAsString();
-  return contents;
-}
+readFile() => readData();
 
 writeGraph(name, typeName) async {
-  final file = await localFile;
-
-  file.writeAsString('$name $typeName\n\n', mode: FileMode.append);
+  await appendData('$name $typeName\n\n');
 }
 
 writeDatum(name, dateTime, datum) async {
-  final file = await localFile;
-  final contents = await file.readAsString();
+  final contents = await readData();
 
   final nameIndex = getNameIndex(contents, name); //fail?
   final insertIndex = contents.indexOf('\n\n', nameIndex);
@@ -40,41 +27,38 @@ writeDatum(name, dateTime, datum) async {
       '\n${dateTime.millisecondsSinceEpoch} $datum' +
       contents.substring(insertIndex);
 
-  file.writeAsString(updatedContents);
+  await writeData(updatedContents);
 }
 
 editType(name, GraphType type) async {
-  final file = await localFile;
-  final contents = await file.readAsString();
+  final contents = await readData();
 
   final nameIndex = getNameIndex(contents, name);
   final rowEndIndex = contents.indexOf('\n', nameIndex);
 
-  file.writeAsString(contents.substring(0, nameIndex) +
+  await writeData(contents.substring(0, nameIndex) +
       '$name ${type.name}' +
       contents.substring(rowEndIndex));
 }
 
 eraseGraph(name) async {
-  final file = await localFile;
-  final contents = await file.readAsString();
+  final contents = await readData();
 
   final nameIndex = getNameIndex(contents, name);
   final lastIndex = contents.indexOf('\n\n', nameIndex) + 2;
 
-  file.writeAsString(
+  await writeData(
       contents.substring(0, nameIndex) + contents.substring(lastIndex));
 }
 
 eraseDatum(name, DateTime dateTime) async {
-  final file = await localFile;
-  final contents = await file.readAsString();
+  final contents = await readData();
 
   final nameIndex = getNameIndex(contents, name);
   final dateIndex =
       contents.indexOf(dateTime.millisecondsSinceEpoch.toString(), nameIndex);
   final lastIndex = contents.indexOf('\n', dateIndex) + 1;
 
-  file.writeAsString(
+  await writeData(
       contents.substring(0, dateIndex) + contents.substring(lastIndex));
 }
