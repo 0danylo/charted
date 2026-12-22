@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Charted</title>
+<meta name="description" content="Track and plot numbers over time">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="panel">
+    <header>
+      <h1>Charted</h1>
+      <p class="lede">Track numbers over time. Your graphs are saved in this browser.</p>
+    </header>
+
+    <section>
+      <h2>Graphs</h2>
+      <ul class="graphs" id="graphs"></ul>
+      <form class="pair" id="new-graph" autocomplete="off">
+        <input type="text" id="new-name" placeholder="New graph name" maxlength="80" aria-label="New graph name">
+        <button class="btn" type="submit" id="create" disabled>Create</button>
+      </form>
+      <p class="hint warn" id="name-note" hidden>That name is already used.</p>
+    </section>
+
+    <section id="add-section">
+      <h2>Add a value</h2>
+      <form class="add" id="add" autocomplete="off">
+        <div class="field">
+          <span class="label"><label for="when">Date and time</label><button class="linkish" type="button" id="now">Now</button></span>
+          <input type="datetime-local" id="when" required>
+        </div>
+        <div class="field">
+          <label for="value">Value</label>
+          <div class="pair">
+            <input type="number" id="value" step="any" inputmode="decimal" required>
+            <button class="btn primary" type="submit" id="add-btn" disabled>Add</button>
+          </div>
+        </div>
+      </form>
+      <p class="hint warn" id="overwrite" hidden>This replaces the value already at that time.</p>
+    </section>
+
+    <section id="style-section">
+      <h2>Style</h2>
+      <div class="segmented" role="radiogroup" aria-label="Style">
+        <input type="radio" name="style" id="style-line" value="line"><label for="style-line">Line</label>
+        <input type="radio" name="style" id="style-both" value="lineWithPoints"><label for="style-both">Line and points</label>
+        <input type="radio" name="style" id="style-points" value="points"><label for="style-points">Points</label>
+        <input type="radio" name="style" id="style-step" value="step"><label for="style-step">Steps</label>
+      </div>
+    </section>
+
+    <section>
+      <h2>Backup</h2>
+      <div class="pair even">
+        <button class="btn" type="button" id="export">Export</button>
+        <button class="btn" type="button" id="import">Import</button>
+      </div>
+      <input type="file" id="import-file" accept=".txt,text/plain" hidden>
+      <p class="hint" id="file-note">Save your graphs as a text file, or add graphs from one. Use this to move them to another browser.</p>
+    </section>
+  </aside>
+
+  <main class="stage">
+    <div class="empty" id="no-graphs" hidden>
+      <p><b>No graphs yet</b></p>
+      <p>Name one under Graphs to start.</p>
+    </div>
+
+    <div class="graph" id="graph" hidden>
+      <div class="title-row">
+        <div class="title-text">
+          <h2 id="title"></h2>
+          <p class="stats" id="stats"></p>
+        </div>
+        <button class="btn" type="button" id="delete-graph">Delete graph</button>
+      </div>
+
+      <div class="chart" id="chart" tabindex="0">
+        <svg id="plot" aria-hidden="true"></svg>
+        <div class="tip" id="tip" hidden><strong id="tip-value"></strong><span id="tip-when"></span></div>
+        <p class="chart-empty" id="chart-empty" hidden>No values yet. Add one on the left.</p>
+      </div>
+
+      <table class="values" id="values">
+        <thead><tr><th scope="col">Date</th><th scope="col">Time</th><th scope="col" class="num">Value</th><th scope="col"><span class="sr">Delete</span></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
