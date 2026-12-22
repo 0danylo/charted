@@ -186,6 +186,7 @@ input:hover { border-color: #55555a; }
 }
 .empty p { margin: 0; }
 .empty b { color: var(--text); font-size: 18px; font-weight: 600; }
+.empty .btn { margin-top: 12px; }
 
 .graph { display: flex; flex-direction: column; gap: 16px; }
 .title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
