@@ -65,3 +65,40 @@ export function exampleGraphs(now = Date.now()) {
 
   return [weight, sleep, mood, savings];
 }
+
+// What "Import an example file" brings in: graphs not among the ones above, so importing adds
+// new graphs. The same day gives the same values, so importing it twice merges into them.
+export function exampleImport(now = Date.now()) {
+  const r = rng(20261223);
+  const noise = (size) => (r() + r() + r() - 1.5) * size;
+  const at = (daysAgo, fromHour, toHour) => {
+    const d = new Date(now);
+    d.setDate(d.getDate() - daysAgo);
+    const minutes = Math.floor(fromHour * 60 + r() * (toHour - fromHour) * 60);
+    d.setHours(Math.floor(minutes / 60), minutes % 60, 0, 0);
+    return d.getTime();
+  };
+  const graph = (name, style) => ({ name, style, values: new Map() });
+  const put = (g, t, v) => { if (t <= now) g.values.set(t, v); };
+
+  // Steps each evening for two months, more on weekends.
+  const steps = graph('Steps', 'line');
+  for (let i = 60; i >= 0; i--) {
+    const t = at(i, 21, 23), weekend = [0, 6].includes(new Date(t).getDay());
+    put(steps, t, Math.max(900, Math.round(7200 + (weekend ? 2600 : 0) + noise(5200))));
+  }
+
+  // Cups of coffee on most days.
+  const coffee = graph('Coffee', 'points');
+  for (let i = 45; i >= 0; i--) {
+    if (r() < 0.15) continue;
+    put(coffee, at(i, 15, 18), clamp(Math.round(2 + noise(2.6)), 0, 5));
+  }
+
+  // Books finished this year, one every few weeks.
+  const books = graph('Books read', 'step');
+  let read = 0;
+  for (let i = 330; i >= 0; i -= 12 + Math.floor(r() * 22)) put(books, at(i, 20, 23), ++read);
+
+  return [steps, coffee, books];
+}
