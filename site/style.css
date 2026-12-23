@@ -50,6 +50,11 @@ body {
 }
 
 h1 { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.2; }
+/* "Projects / Charted": a way back to the projects page, laid out like the other projects' headers */
+.crumbs { display: flex; align-items: baseline; gap: 10px; min-width: 0; font-size: 22px; line-height: 1.2; }
+.crumbs span { color: var(--line); }
+.crumbs .up { color: var(--muted); text-decoration: none; }
+.crumbs .up:hover { color: var(--text); }
 .lede { margin: 4px 0 0; color: var(--muted); }
 
 section {
