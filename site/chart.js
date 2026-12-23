@@ -117,6 +117,18 @@ function timeTicks(t0, t1, count) {
 
 const measure = document.createElement('canvas').getContext('2d');
 
+// The ranges both the chart and the list preview draw in: value axis rounded out to its ticks,
+// time padded 2% each side.
+function frame(points, count) {
+  let lo = Infinity, hi = -Infinity;
+  for (const p of points) { lo = Math.min(lo, p.v); hi = Math.max(hi, p.v); }
+  const vt = valueTicks(lo, hi, count, points.every((p) => Number.isInteger(p.v)));
+  let t0 = points[0].t, t1 = points[points.length - 1].t;
+  if (t0 === t1) { t0 -= 12 * HOUR; t1 += 12 * HOUR; }
+  else { const pad = (t1 - t0) * 0.02; t0 -= pad; t1 += pad; }
+  return { vt, t0, t1 };
+}
+
 export class Chart {
   constructor(box, { svg, tip, tipValue, tipWhen, empty, onActive }) {
     Object.assign(this, { box, svg, tip, tipValue, tipWhen, empty, onActive });
@@ -157,18 +169,12 @@ export class Chart {
     const top = 20, bottom = 36, right = 24;
     const plotH = H - top - bottom;
 
-    let lo = Infinity, hi = -Infinity;
-    for (const p of points) { lo = Math.min(lo, p.v); hi = Math.max(hi, p.v); }
-    const vt = valueTicks(lo, hi, Math.max(2, Math.floor(plotH / 56)), points.every((p) => Number.isInteger(p.v)));
+    const { vt, t0, t1 } = frame(points, Math.max(2, Math.floor(plotH / 56)));
 
     measure.font = '12px ' + getComputedStyle(document.body).getPropertyValue('--mono');
     const labelW = Math.max(...vt.ticks.map((t) => measure.measureText(t.label).width));
     const left = Math.ceil(labelW) + 26;
     const plotW = W - left - right;
-
-    let t0 = points[0].t, t1 = points[points.length - 1].t;
-    if (t0 === t1) { t0 -= 12 * HOUR; t1 += 12 * HOUR; }
-    else { const pad = (t1 - t0) * 0.02; t0 -= pad; t1 += pad; }
 
     const x = (t) => left + ((t - t0) / (t1 - t0)) * plotW;
     const y = (v) => top + ((vt.hi - v) / (vt.hi - vt.lo)) * plotH;
@@ -275,43 +281,32 @@ export class Chart {
   }
 }
 
-// Small trend line for the graph list.
-// The list's small preview, drawn in the graph's own style. At 64 px wide every value would
-// blur into one line, so the dotted and stepped styles first pool the values into a few time
-// slices: the mean of each slice for dots, the last value of each slice for steps.
+// The list's small preview: the chart itself, shrunk. Same points, same value and time ranges,
+// same style; only the axes and labels are left out.
+const SW = 84, SH = 28;
 export function sparkline(points, type) {
-  const svg = svgEl('svg', { viewBox: '0 0 64 22', 'aria-hidden': 'true', preserveAspectRatio: 'none' });
-  if (points.length < 2) return svg;
-  const t0 = points[0].t, span = points[points.length - 1].t - t0 || 1;
-  const pool = (n, last) => {
-    if (points.length <= n) return points;
-    const out = [];
-    for (let k = 0, i = 0; k < n; k++) {
-      const end = t0 + (span * (k + 1)) / n;
-      let sum = 0, tsum = 0, c = 0, lastP = null;
-      for (; i < points.length && (points[i].t <= end || k === n - 1); i++) { sum += points[i].v; tsum += points[i].t; c++; lastP = points[i]; }
-      if (!c) continue;
-      // steps: the value the slice ends on, from the start of the slice
-      out.push(last ? { t: t0 + (span * k) / n, v: lastP.v } : { t: tsum / c, v: sum / c });
-    }
-    return out;
-  };
-  const pts = type === 'points' ? pool(14) : type === 'lineWithPoints' ? pool(9) : type === 'step' ? pool(10, true) : points;
-  let lo = Infinity, hi = -Infinity;
-  for (const p of pts) { lo = Math.min(lo, p.v); hi = Math.max(hi, p.v); }
-  const pad = type === 'line' ? 1 : 2.5;   // room for round dots and caps
-  const x = (t) => pad + ((t - t0) / span) * (64 - 2 * pad);
-  const y = (v) => (hi === lo ? 11 : 20 - ((v - lo) / (hi - lo)) * 18);
-  const ns = { 'vector-effect': 'non-scaling-stroke' };
-  if (type !== 'points') {
-    let d = `M${x(pts[0].t)},${y(pts[0].v)}`;
-    for (const p of pts.slice(1)) d += type === 'step' ? `H${x(p.t)}V${y(p.v)}` : `L${x(p.t)},${y(p.v)}`;
-    if (type === 'step') d += `H${64 - pad}`;
-    svgEl('path', { d, class: type === 'lineWithPoints' ? 'line faint' : 'line', ...ns }, svg);
+  const svg = svgEl('svg', { viewBox: `0 0 ${SW} ${SH}`, 'aria-hidden': 'true' });
+  if (!points.length) return svg;
+  const { vt, t0, t1 } = frame(points, 8);
+  const pad = 1.5;
+  const x = (t) => ((t - t0) / (t1 - t0)) * SW;
+  const y = (v) => pad + ((vt.hi - v) / (vt.hi - vt.lo)) * (SH - 2 * pad);
+  if (type !== 'points' && points.length > 1) {
+    let d = `M${x(points[0].t)},${y(points[0].v)}`;
+    for (const p of points.slice(1)) d += type === 'step' ? `H${x(p.t)}V${y(p.v)}` : `L${x(p.t)},${y(p.v)}`;
+    svgEl('path', { d, class: 'line' }, svg);
   }
-  if (type === 'points' || type === 'lineWithPoints') {
-    const d = pts.map((p) => `M${x(p.t)},${y(p.v)}h0`).join('');
-    svgEl('path', { d, class: 'dots', ...ns }, svg);
+  if (type === 'points' || type === 'lineWithPoints' || points.length === 1) {
+    // dots are zero-length strokes with round caps; one per half pixel is enough
+    const seen = new Set();
+    let d = '';
+    for (const p of points) {
+      const px = Math.round(x(p.t) * 2) / 2, py = Math.round(y(p.v) * 2) / 2;
+      if (seen.has(px + ',' + py)) continue;
+      seen.add(px + ',' + py);
+      d += `M${px},${py}h0`;
+    }
+    svgEl('path', { d, class: 'dots' }, svg);
   }
   return svg;
 }

@@ -133,7 +133,7 @@ input:hover { border-color: #55555a; }
 .graphs:empty { display: none; }
 .graphs button {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 64px minmax(56px, auto);
+  grid-template-columns: minmax(0, 1fr) 84px minmax(56px, auto);
   align-items: center;
   gap: 12px;
   width: 100%;
@@ -151,11 +151,9 @@ input:hover { border-color: #55555a; }
 .graphs button[aria-current="true"] { border-color: var(--accent); background: var(--accent-wash); }
 .graphs .name { overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
 .graphs .latest { color: var(--muted); font: 12.5px var(--mono); text-align: right; white-space: nowrap; }
-.graphs svg { display: block; width: 64px; height: 22px; overflow: visible; }
-.graphs svg path { fill: none; stroke: var(--faint); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
-/* dots are zero-length strokes with round caps, so they stay round in the stretched preview */
-.graphs svg path.dots { stroke-width: 3.2; }
-.graphs svg path.line.faint { opacity: 0.55; }
+.graphs svg { display: block; width: 84px; height: 28px; overflow: visible; }
+.graphs svg path { fill: none; stroke: var(--faint); stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; }
+.graphs svg path.dots { stroke-width: 2.8; }
 .graphs button[aria-current="true"] svg path { stroke: var(--accent); }
 
 .segmented {
