@@ -276,16 +276,42 @@ export class Chart {
 }
 
 // Small trend line for the graph list.
+// The list's small preview, drawn in the graph's own style. At 64 px wide every value would
+// blur into one line, so the dotted and stepped styles first pool the values into a few time
+// slices: the mean of each slice for dots, the last value of each slice for steps.
 export function sparkline(points, type) {
   const svg = svgEl('svg', { viewBox: '0 0 64 22', 'aria-hidden': 'true', preserveAspectRatio: 'none' });
   if (points.length < 2) return svg;
+  const t0 = points[0].t, span = points[points.length - 1].t - t0 || 1;
+  const pool = (n, last) => {
+    if (points.length <= n) return points;
+    const out = [];
+    for (let k = 0, i = 0; k < n; k++) {
+      const end = t0 + (span * (k + 1)) / n;
+      let sum = 0, tsum = 0, c = 0, lastP = null;
+      for (; i < points.length && (points[i].t <= end || k === n - 1); i++) { sum += points[i].v; tsum += points[i].t; c++; lastP = points[i]; }
+      if (!c) continue;
+      // steps: the value the slice ends on, from the start of the slice
+      out.push(last ? { t: t0 + (span * k) / n, v: lastP.v } : { t: tsum / c, v: sum / c });
+    }
+    return out;
+  };
+  const pts = type === 'points' ? pool(14) : type === 'lineWithPoints' ? pool(9) : type === 'step' ? pool(10, true) : points;
   let lo = Infinity, hi = -Infinity;
-  for (const p of points) { lo = Math.min(lo, p.v); hi = Math.max(hi, p.v); }
-  const t0 = points[0].t, span = points[points.length - 1].t - t0;
-  const x = (t) => ((t - t0) / span) * 64;
+  for (const p of pts) { lo = Math.min(lo, p.v); hi = Math.max(hi, p.v); }
+  const pad = type === 'line' ? 1 : 2.5;   // room for round dots and caps
+  const x = (t) => pad + ((t - t0) / span) * (64 - 2 * pad);
   const y = (v) => (hi === lo ? 11 : 20 - ((v - lo) / (hi - lo)) * 18);
-  let d = `M${x(points[0].t)},${y(points[0].v)}`;
-  for (const p of points.slice(1)) d += type === 'step' ? `H${x(p.t)}V${y(p.v)}` : `L${x(p.t)},${y(p.v)}`;
-  svgEl('path', { d, 'vector-effect': 'non-scaling-stroke' }, svg);
+  const ns = { 'vector-effect': 'non-scaling-stroke' };
+  if (type !== 'points') {
+    let d = `M${x(pts[0].t)},${y(pts[0].v)}`;
+    for (const p of pts.slice(1)) d += type === 'step' ? `H${x(p.t)}V${y(p.v)}` : `L${x(p.t)},${y(p.v)}`;
+    if (type === 'step') d += `H${64 - pad}`;
+    svgEl('path', { d, class: type === 'lineWithPoints' ? 'line faint' : 'line', ...ns }, svg);
+  }
+  if (type === 'points' || type === 'lineWithPoints') {
+    const d = pts.map((p) => `M${x(p.t)},${y(p.v)}h0`).join('');
+    svgEl('path', { d, class: 'dots', ...ns }, svg);
+  }
   return svg;
 }
