@@ -1,5 +1,5 @@
-/* Black page and greys shared with the projects page; layout follows the chaos game explorer:
-   controls in a column on the left, the chart on the right. */
+/* Black page and greys shared with the projects page. The layout, type and controls follow the
+   chaos game explorer: controls in a column on the left, the chart on the right. */
 :root {
   color-scheme: dark;
   --page: #000;
@@ -13,8 +13,8 @@
   --accent: #338ced;
   --accent-wash: rgba(51, 140, 237, 0.14);
   --danger: #ff6b6b;
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --panel-w: 340px;
 }
 
@@ -25,17 +25,16 @@ body {
   margin: 0;
   background: var(--page);
   color: var(--text);
-  font: 15px/1.45 var(--sans);
+  font: 14px/1.45 var(--sans);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
 
 .app {
   display: grid;
   grid-template-columns: var(--panel-w) minmax(0, 1fr);
-  gap: 32px;
+  gap: 20px;
   height: 100%;
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: 0 max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left));
 }
 
 /* Left column */
@@ -43,27 +42,21 @@ body {
 .panel {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 14px;
   min-width: 0;
   overflow-y: auto;
-  padding: 24px 6px 32px 0;
+  padding: 18px 6px 28px 0;
 }
 
-h1 { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.2; }
-/* "Projects / Charted": a way back to the projects page, laid out like the other projects' headers */
-.crumbs { display: flex; align-items: baseline; gap: 10px; min-width: 0; font-size: 22px; line-height: 1.2; }
-.crumbs span { color: var(--line); }
-.crumbs .up { color: var(--muted); text-decoration: none; }
-.crumbs .up:hover { color: var(--text); }
+h1 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+/* "Projects / Charted", as on the other project pages */
+.title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; font-size: 18px; }
+.title .up { color: var(--muted); text-decoration: none; }
+.title .up:hover { color: var(--text); }
+.title .sep { color: var(--faint); }
 .lede { margin: 4px 0 0; color: var(--muted); }
 
-section {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-}
+section { display: flex; flex-direction: column; gap: 9px; padding-top: 6px; }
 section h2 {
   margin: 0;
   color: var(--muted);
@@ -73,30 +66,30 @@ section h2 {
   text-transform: uppercase;
 }
 
-.hint { margin: 0; color: var(--muted); font-size: 13px; }
+.hint { margin: 0; color: var(--muted); font-size: 12.5px; }
 .hint.warn { color: #f2c46d; }
 
 input[type="text"], input[type="number"], input[type="datetime-local"] {
   width: 100%;
   min-width: 0;
-  padding: 7px 10px;
+  padding: 5px 8px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--panel);
   color: var(--text);
-  font: 15px var(--sans);
+  font: 13.5px var(--sans);
 }
-input[type="number"] { font-family: var(--mono); font-size: 14px; }
+input[type="number"] { font: 13px var(--mono); }
 input::placeholder { color: var(--faint); }
 input:hover { border-color: #55555a; }
 
 .btn {
-  padding: 7px 14px;
+  padding: 6px 10px;
   border: 1px solid var(--line);
-  border-radius: 6px;
-  background: none;
+  border-radius: 4px;
+  background: var(--panel);
   color: inherit;
-  font: 500 14px var(--sans);
+  font: 500 13px var(--sans);
   white-space: nowrap;
   cursor: pointer;
   transition: border-color 0.15s, background-color 0.15s;
@@ -112,7 +105,8 @@ input:hover { border-color: #55555a; }
   border: 0;
   background: none;
   color: var(--accent);
-  font: 500 13px var(--sans);
+  font: 500 12.5px var(--sans);
+  white-space: nowrap;
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
@@ -120,16 +114,22 @@ input:hover { border-color: #55555a; }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.pair { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-.pair.even { grid-template-columns: 1fr 1fr; }
+.save { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+/* a label, a field and a button on one line */
+.line { display: grid; grid-template-columns: 92px minmax(0, 1fr) 68px; gap: 10px; align-items: center; }
+.line > label { font-weight: 500; }
 
-.add { display: flex; flex-direction: column; gap: 12px; }
-.field { display: flex; flex-direction: column; gap: 5px; }
-.field > label, .field .label { display: flex; justify-content: space-between; align-items: baseline; font-weight: 500; font-size: 14px; }
+.add { display: flex; flex-direction: column; gap: 9px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field > label, .field .label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-weight: 500; }
+
+.foot { margin: 0; color: var(--muted); font-size: 12px; }
+.foot a { color: var(--accent); }
 
 /* Graph list */
 
-.graphs { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.graphs { display: flex; flex-direction: column; gap: 5px; margin: 0; padding: 0; list-style: none; }
 .graphs:empty { display: none; }
 .graphs button {
   display: grid;
@@ -137,9 +137,9 @@ input:hover { border-color: #55555a; }
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 9px 12px;
+  padding: 7px 10px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 5px;
   background: var(--panel);
   color: inherit;
   font: inherit;
@@ -150,9 +150,12 @@ input:hover { border-color: #55555a; }
 .graphs button:hover { border-color: #8a8a8e; background: var(--panel-hover); }
 .graphs button[aria-current="true"] { border-color: var(--accent); background: var(--accent-wash); }
 .graphs .name { overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
-.graphs .latest { color: var(--muted); font: 13px var(--mono); text-align: right; white-space: nowrap; }
+.graphs .latest { color: var(--muted); font: 12.5px var(--mono); text-align: right; white-space: nowrap; }
 .graphs svg { display: block; width: 64px; height: 22px; overflow: visible; }
 .graphs svg path { fill: none; stroke: var(--faint); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+/* dots are zero-length strokes with round caps, so they stay round in the stretched preview */
+.graphs svg path.dots { stroke-width: 3.2; }
+.graphs svg path.line.faint { opacity: 0.55; }
 .graphs button[aria-current="true"] svg path { stroke: var(--accent); }
 
 .segmented {
@@ -160,7 +163,7 @@ input:hover { border-color: #55555a; }
   grid-template-columns: repeat(4, auto);
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 5px;
 }
 .segmented input { position: absolute; opacity: 0; pointer-events: none; }
 .segmented label {

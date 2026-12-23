@@ -9,17 +9,16 @@
 <meta name="theme-color" content="#000000">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="app">
   <aside class="panel">
     <header>
-      <div class="crumbs">
-        <a class="up" href="https://0danylo.github.io/">Projects</a>
-        <span aria-hidden="true">/</span>
-        <h1>Charted</h1>
-      </div>
+      <div class="title"><a class="up" href="https://0danylo.github.io/">Projects</a><span class="sep" aria-hidden="true">/</span><h1>Charted</h1></div>
       <p class="lede">Track numbers over time. Your graphs are saved in this browser.</p>
     </header>
 
@@ -27,7 +26,7 @@
       <h2>Graphs</h2>
       <ul class="graphs" id="graphs"></ul>
       <p class="hint" id="examples-note" hidden>These are example graphs. <button class="linkish" type="button" id="remove-examples">Remove examples</button></p>
-      <form class="pair" id="new-graph" autocomplete="off">
+      <form class="save" id="new-graph" autocomplete="off">
         <input type="text" id="new-name" placeholder="New graph name" maxlength="80" aria-label="New graph name">
         <button class="btn" type="submit" id="create" disabled>Create</button>
       </form>
@@ -41,12 +40,10 @@
           <span class="label"><label for="when">Date and time</label><button class="linkish" type="button" id="now">Now</button></span>
           <input type="datetime-local" id="when" required>
         </div>
-        <div class="field">
+        <div class="line">
           <label for="value">Value</label>
-          <div class="pair">
-            <input type="number" id="value" step="any" inputmode="decimal" required>
-            <button class="btn primary" type="submit" id="add-btn" disabled>Add</button>
-          </div>
+          <input type="number" id="value" step="any" inputmode="decimal" required>
+          <button class="btn primary" type="submit" id="add-btn" disabled>Add</button>
         </div>
       </form>
       <p class="hint warn" id="overwrite" hidden>This replaces the value already at that time.</p>
@@ -64,7 +61,7 @@
 
     <section>
       <h2>Backup</h2>
-      <div class="pair even">
+      <div class="row">
         <button class="btn" type="button" id="export">Export</button>
         <button class="btn" type="button" id="import">Import</button>
       </div>
@@ -72,6 +69,8 @@
       <p class="hint" id="file-note">Save your graphs as a text file, or add graphs from one. Use this to move them to another browser.</p>
       <p class="hint"><button class="linkish" type="button" id="import-example">Import an example file</button></p>
     </section>
+
+    <p class="foot"><a href="https://github.com/0danylo/charted">Source code on GitHub</a></p>
   </aside>
 
   <main class="stage">
