@@ -195,7 +195,7 @@ export class Chart {
       const label = timeLabel(t, prev);
       const w = measure.measureText(label).width;
       const xx = x(t);
-      if (xx - w / 2 < lastEnd + 16 || xx + w / 2 > W - 4) continue;
+      if (xx - w / 2 < Math.max(lastEnd + 16, 4) || xx + w / 2 > W - 4) continue;
       lastEnd = xx + w / 2;
       prev = t;
       svgEl('line', { class: 'axis', x1: Math.round(xx) + 0.5, x2: Math.round(xx) + 0.5, y1: base, y2: base + 5 }, grid);
