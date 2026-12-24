@@ -375,4 +375,9 @@ window.addEventListener('storage', (e) => {
 
 setNow();
 render();
-if (!current) newName.focus();
+// Show the page once the fonts are in too, so its text does not change font right after; wait at
+// most 400 ms for them.
+Promise.race([document.fonts.ready, new Promise((done) => setTimeout(done, 400))]).then(() => {
+  document.body.classList.remove('booting');
+  if (!current) newName.focus();
+});
