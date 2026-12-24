@@ -220,7 +220,7 @@ export class Chart {
     }
 
     this.cross = svgEl('line', { class: 'cross', y1: top, y2: top + plotH, visibility: 'hidden' }, svg);
-    this.marker = svgEl('circle', { class: 'active', r: 6, visibility: 'hidden' }, svg);
+    this.marker = svgEl('circle', { class: 'active', r: 7.5, visibility: 'hidden' }, svg);
     this.setActive(this.active, true);
   }
 

@@ -57,6 +57,11 @@ h1 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
 .lede { margin: 4px 0 0; color: var(--muted); }
 
 section { display: flex; flex-direction: column; gap: 9px; padding-top: 6px; }
+
+.examples-note { display: grid; gap: 4px; padding: 12px 14px 14px; border: 1px solid var(--accent); border-radius: 6px; background: var(--accent-wash); }
+.examples-note p { margin: 0; color: var(--muted); }
+.examples-note .big { color: var(--text); font-size: 17px; font-weight: 600; }
+.examples-note .btn { justify-self: start; margin-top: 8px; }
 section h2 {
   margin: 0;
   color: var(--muted);
@@ -218,9 +223,9 @@ input:hover { border-color: #55555a; }
 .chart .axis { stroke: var(--line); stroke-width: 1; shape-rendering: crispEdges; }
 .chart .tick { fill: var(--faint); font: 12px var(--mono); }
 .chart .series { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.chart .dot { fill: var(--accent); stroke: var(--panel); stroke-width: 2; }
+.chart .dot { fill: var(--accent); }
 .chart .cross { stroke: var(--muted); stroke-width: 1; shape-rendering: crispEdges; }
-.chart .active { fill: var(--accent); stroke: var(--panel); stroke-width: 2; }
+.chart .active { fill: var(--accent); }
 
 .tip {
   position: absolute;

@@ -1,5 +1,5 @@
 import { Chart, sparkline, formatValue, formatDate, formatTime } from './chart.js';
-import { exampleGraphs, exampleImport } from './examples.js';
+import { exampleGraphs } from './examples.js';
 
 // Saved in the same text format as the app's data.txt: a "<name> <style>" line, one
 // "<milliseconds> <value>" line per value, and a blank line after each graph.
@@ -361,7 +361,7 @@ $('import-file').addEventListener('change', async (e) => {
 });
 
 // The example is written out in the backup format first, so it tests the same reading code.
-$('import-example').addEventListener('click', () => importText('example.txt', serialize(exampleImport()), true));
+$('import-example').addEventListener('click', () => importText('example.txt', serialize(exampleGraphs()), true));
 
 // Another tab changed the data.
 window.addEventListener('storage', (e) => {
