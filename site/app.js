@@ -39,9 +39,14 @@ function serialize(graphs) {
 const sorted = (g) => [...g.values].sort((a, b) => a[0] - b[0]);
 const pointsOf = (g) => sorted(g).map(([t, v]) => ({ t, v }));
 
+const EXAMPLE_NAMES = exampleGraphs().map((g) => g.name);
 let graphs = parse(localStorage.getItem(KEY) || '');
 // A first visit starts with example graphs so there is something to look at.
 if (localStorage.getItem(KEY) === null) addExamples();
+// Forget example names no graph has any more. Only done here, where both keys were just read:
+// another tab's copy of the graphs can be behind, and pruning against it wiped the record of
+// examples it had just added.
+setExamples(exampleNames().filter((n) => graphs.some((g) => g.name === n)));
 let current = graphs.find((g) => g.name === localStorage.getItem(SELECTED)) || graphs[0] || null;
 
 // Adds the example graphs, leaving out any whose name one of your graphs already has. Returns
@@ -49,13 +54,19 @@ let current = graphs.find((g) => g.name === localStorage.getItem(SELECTED)) || g
 function addExamples() {
   const examples = exampleGraphs().filter((g) => !graphs.some((h) => h.name === g.name));
   graphs.push(...examples);
+  save();   // the graphs first, so another tab never has example names for graphs it lacks
   markExamples(examples.map((g) => g.name));
-  save();
   return examples[0] || current || graphs[0] || null;
 }
 
+function setExamples(names) {
+  if (JSON.stringify(names) === JSON.stringify(exampleNames())) return;
+  if (names.length) localStorage.setItem(EXAMPLES, JSON.stringify(names));
+  else localStorage.removeItem(EXAMPLES);
+}
+
 function markExamples(names) {
-  localStorage.setItem(EXAMPLES, JSON.stringify([...new Set([...exampleNames(), ...names])]));
+  setExamples([...new Set([...exampleNames(), ...names])]);
 }
 
 function exampleNames() {
@@ -160,9 +171,9 @@ function renderGraph() {
 function renderList() {
   const examples = exampleNames();
   const anyExamples = graphs.some((g) => examples.includes(g.name));
-  if (examples.length && !anyExamples) localStorage.removeItem(EXAMPLES);
   $('examples-note').hidden = !anyExamples;
-  $('try-example').hidden = anyExamples;
+  // offered only while it would add something
+  $('try-example').hidden = anyExamples || EXAMPLE_NAMES.every((n) => graphs.some((g) => g.name === n));
   $('graphs').replaceChildren(...graphs.map((g) => {
     const li = document.createElement('li');
     const b = document.createElement('button');
@@ -294,6 +305,7 @@ delGraph.addEventListener('click', () => {
   const i = graphs.indexOf(current);
   graphs.splice(i, 1);
   save();
+  setExamples(exampleNames().filter((n) => n !== current.name));
   select(graphs[Math.min(i, graphs.length - 1)] || null);
   if (!current) newName.focus();
 });
