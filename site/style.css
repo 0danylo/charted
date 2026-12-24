@@ -213,6 +213,10 @@ input:hover { border-color: #55555a; }
 .title-row h2 { margin: 0; font-size: 30px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
 .stats { margin: 4px 0 0; color: var(--muted); font: 13px var(--mono); }
 .stats span { white-space: nowrap; }
+.range { margin-top: 2px; }
+.range.idle { font-family: var(--sans); }
+.range .when { color: var(--accent); }
+.range .linkish { margin-left: 4px; vertical-align: 1px; }
 
 .chart {
   position: relative;
@@ -222,6 +226,8 @@ input:hover { border-color: #55555a; }
   background: var(--panel);
   touch-action: pan-y;
 }
+.chart { user-select: none; -webkit-user-select: none; }
+.chart.selecting { cursor: ew-resize; }
 .chart:focus-visible { outline-offset: 3px; }
 .chart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .chart-empty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--muted); }
@@ -254,6 +260,8 @@ input:hover { border-color: #55555a; }
 .chart .dot { fill: var(--accent); }
 .chart .cross { stroke: var(--muted); stroke-width: 1; shape-rendering: crispEdges; }
 .chart .active { fill: var(--accent); }
+.chart .band rect { fill: var(--accent-wash); }
+.chart .band line { stroke: var(--accent); stroke-opacity: 0.6; stroke-width: 1; shape-rendering: crispEdges; }
 
 .tip {
   position: absolute;
@@ -287,6 +295,7 @@ input:hover { border-color: #55555a; }
 .values .num { text-align: right; }
 .values td:first-child, .values th:first-child { padding-left: 4px; }
 .values td:last-child { width: 1%; padding-right: 4px; text-align: right; }
+.values tbody tr.in { background: rgba(51, 140, 237, 0.07); }
 .values tbody tr:hover, .values tbody tr.on { background: var(--panel-hover); }
 .values .del {
   padding: 2px 8px;

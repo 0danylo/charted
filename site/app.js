@@ -100,6 +100,7 @@ const chart = new Chart($('chart'), {
     for (const tr of rows.querySelectorAll('tr.on')) tr.classList.remove('on');
     if (i >= 0) rows.querySelector(`tr[data-i="${i}"]`)?.classList.add('on');
   },
+  onRange: () => renderRange(),
 });
 
 rows.addEventListener('pointerover', (e) => {
@@ -107,6 +108,75 @@ rows.addEventListener('pointerover', (e) => {
   if (tr) chart.setActive(Number(tr.dataset.i));
 });
 rows.addEventListener('pointerleave', () => chart.setActive(-1));
+
+// --- figures ---------------------------------------------------------------
+
+// Parts of a stats line, with a dot between them; text parts do not break inside, and a line
+// breaks after a dot, not before it.
+const joined = (parts) => parts.flatMap((part, i) => {
+  let node = part;
+  if (typeof part === 'string') {
+    node = document.createElement('span');
+    node.textContent = part;
+  }
+  return i ? ['\u00a0· ', node] : [node];
+});
+
+const decimals = (v) => Math.min(6, String(v).includes('e') ? 6 : (String(v).split('.')[1] || '').length);
+
+// For two or more values: the change from the first to the last, as a difference and as a
+// percentage of the first, then the average, lowest and highest. The difference is rounded to the
+// values' own decimals, the average to one more (none more from 1,000 up).
+function summary(points) {
+  const vs = points.map((p) => p.v);
+  const dec = Math.max(...vs.map(decimals));
+  const num = (digits, more) => new Intl.NumberFormat(undefined, { maximumFractionDigits: digits, ...more });
+  const first = vs[0], diff = vs[vs.length - 1] - first;
+  let change = num(dec, { signDisplay: 'exceptZero' }).format(diff);
+  if (first !== 0) change += ` (${num(1, { style: 'percent', signDisplay: 'exceptZero' }).format(diff / Math.abs(first))})`;
+  const avg = vs.reduce((a, b) => a + b, 0) / vs.length;
+  return [
+    `change ${change}`,
+    `avg ${num(Math.abs(avg) >= 1000 ? dec : Math.min(dec + 1, 2)).format(avg)}`,
+    `min ${formatValue(Math.min(...vs))}`,
+    `max ${formatValue(Math.max(...vs))}`,
+  ];
+}
+
+const dayRange = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+const timeRange = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+function rangeLabel(a, b) {
+  const f = new Date(a).toDateString() === new Date(b).toDateString() ? timeRange : dayRange;
+  return f.formatRange ? f.formatRange(a, b) : `${f.format(a)} – ${f.format(b)}`;
+}
+
+// The line under the graph's figures: the same figures for the range selected on the graph, or
+// how to select one. The table marks the values in the range.
+const rangeLine = $('range');
+const clearRange = document.createElement('button');
+clearRange.type = 'button';
+clearRange.className = 'linkish';
+clearRange.textContent = 'Clear';
+clearRange.addEventListener('click', () => { chart.anchor = null; chart.setRange(null); });
+
+function renderRange() {
+  const points = chart.points, r = chart.range;
+  const inRange = (p) => !!r && p.t >= r.a && p.t <= r.b;
+  for (const tr of rows.children) tr.classList.toggle('in', inRange(points[tr.dataset.i]));
+  rangeLine.hidden = points.length < 2;
+  rangeLine.classList.toggle('idle', !r);
+  if (!r) {
+    rangeLine.textContent = 'Drag across the graph to select a range.';
+    return;
+  }
+  const picked = points.filter(inRange);
+  const when = document.createElement('span');
+  when.className = 'when';
+  when.textContent = rangeLabel(r.a, r.b);
+  const parts = [when, `${picked.length} ${picked.length === 1 ? 'value' : 'values'}`];
+  if (picked.length > 1) parts.push(...summary(picked));
+  rangeLine.replaceChildren(...joined(parts), ' ', clearRange);
+}
 
 // --- graph height ------------------------------------------------------------
 // Dragging the handle under the graph sets its height, saved in this browser at once.
@@ -164,31 +234,30 @@ window.addEventListener('storage', (e) => {
   if (e.key === HEIGHT) setHeight(e.newValue ? Number(e.newValue) : null, false);
 });
 
+let shownName;
 function renderGraph() {
   $('no-graphs').hidden = !!current;
   $('graph').hidden = !current;
   $('add-section').hidden = !current;
   $('style-section').hidden = !current;
+  // a range belongs to the graph it was selected on
+  if (current?.name !== shownName) {
+    shownName = current?.name;
+    chart.range = null;
+  }
   if (!current) return;
 
   const points = pointsOf(current);
   $('title').textContent = current.name;
   const parts = [`${points.length} ${points.length === 1 ? 'value' : 'values'}`];
   if (points.length) parts.push(`latest ${formatValue(points[points.length - 1].v)}`);
-  if (points.length > 1) {
-    const vs = points.map((p) => p.v);
-    parts.push(`low ${formatValue(Math.min(...vs))}`, `high ${formatValue(Math.max(...vs))}`);
-  }
-  $('stats').replaceChildren(...parts.flatMap((text, i) => {
-    const span = document.createElement('span');
-    span.textContent = text;
-    return i ? [' · ', span] : [span];
-  }));
+  if (points.length > 1) parts.push(...summary(points));
+  $('stats').replaceChildren(...joined(parts));
 
   const chartBox = $('chart');
   chartBox.setAttribute('role', 'img');
   chartBox.setAttribute('aria-label', points.length
-    ? `${current.name}: ${parts[0]} from ${formatDate(points[0].t)} to ${formatDate(points[points.length - 1].t)}. The table below lists them.`
+    ? `${current.name}: ${parts[0]} from ${formatDate(points[0].t)} to ${formatDate(points[points.length - 1].t)}. The table below lists them. Shift and the arrow keys select a range.`
     : `${current.name}: no values yet`);
   chart.update(points, current.style);
 
@@ -220,6 +289,7 @@ function renderGraph() {
     tr.appendChild(td);
     return tr;
   }).reverse());
+  renderRange();
 }
 
 // --- graph list -----------------------------------------------------------

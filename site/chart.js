@@ -1,5 +1,6 @@
 // Time chart drawn as SVG: value axis on the left, time along the bottom, a crosshair that
-// snaps to the nearest point, and the arrow keys to step through points.
+// snaps to the nearest point, and the arrow keys to step through points. Dragging across it, or
+// Shift with the arrow keys, selects the values between two points; a click or Escape clears it.
 
 const NS = 'http://www.w3.org/2000/svg';
 const MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR;
@@ -130,14 +131,17 @@ function frame(points, count) {
 }
 
 export class Chart {
-  constructor(box, { svg, tip, tipValue, tipWhen, empty, onActive }) {
-    Object.assign(this, { box, svg, tip, tipValue, tipWhen, empty, onActive });
+  constructor(box, { svg, tip, tipValue, tipWhen, empty, onActive, onRange }) {
+    Object.assign(this, { box, svg, tip, tipValue, tipWhen, empty, onActive, onRange });
     this.points = [];
     this.type = 'line';
     this.active = -1;
+    this.range = null;   // { a, b }: the times of the first and last selected values
     new ResizeObserver(() => this.render()).observe(box);
-    box.addEventListener('pointermove', (e) => this.pointAt(e));
-    box.addEventListener('pointerdown', (e) => this.pointAt(e));
+    box.addEventListener('pointermove', (e) => { this.pointAt(e); this.dragMove(e); });
+    box.addEventListener('pointerdown', (e) => this.dragStart(e));
+    box.addEventListener('pointerup', () => this.dragEnd(false));
+    box.addEventListener('pointercancel', () => this.dragEnd(true));
     box.addEventListener('pointerleave', () => { if (!this.viaKeys) this.setActive(-1); });
     box.addEventListener('blur', () => { this.viaKeys = false; this.setActive(-1); });
     box.addEventListener('focus', () => {
@@ -152,6 +156,7 @@ export class Chart {
   update(points, type) {
     this.points = points;
     this.type = type;
+    this.anchor = null;
     if (this.active >= points.length) this.active = -1;
     this.render();
   }
@@ -159,6 +164,7 @@ export class Chart {
   render() {
     const { svg, points } = this;
     svg.replaceChildren();
+    this.band = null;
     this.empty.hidden = points.length > 0;
     this.xs = [];
     if (!points.length) { this.setActive(-1); return; }
@@ -202,6 +208,12 @@ export class Chart {
       svgEl('text', { class: 'tick', x: xx, y: base + 20, 'text-anchor': 'middle' }, grid).textContent = label;
     }
 
+    // the selected range, under the line
+    this.band = svgEl('g', { class: 'band', visibility: 'hidden' }, svg);
+    this.bandRect = svgEl('rect', { y: top, height: plotH }, this.band);
+    this.bandEdges = [0, 1].map(() => svgEl('line', { y1: top, y2: top + plotH }, this.band));
+    this.drawRange();
+
     this.xs = points.map((p) => x(p.t));
     const ys = points.map((p) => y(p.v));
     const line = this.type !== 'points';
@@ -242,6 +254,7 @@ export class Chart {
   }
 
   key(e) {
+    if (e.key === 'Escape' && this.range) { e.preventDefault(); this.anchor = null; this.setRange(null); return; }
     const n = this.points.length;
     if (!n) return;
     const i = this.active < 0 ? n - 1 : this.active;
@@ -249,7 +262,70 @@ export class Chart {
     if (next === undefined) return;
     e.preventDefault();
     this.viaKeys = true;
-    this.setActive(Math.max(0, Math.min(n - 1, next)));
+    const to = Math.max(0, Math.min(n - 1, next));
+    // Shift: select from the point where Shift was first used to this one
+    if (e.shiftKey) {
+      if (this.anchor == null) this.anchor = i;
+      this.setActive(to);
+      this.selectBetween(this.anchor, to);
+    } else {
+      this.anchor = null;
+      this.setActive(to);
+    }
+  }
+
+  // --- selecting a range -----------------------------------------------------
+
+  dragStart(e) {
+    this.pointAt(e);
+    if (e.button !== 0 || this.points.length < 2) return;
+    this.drag = { x: e.clientX, from: this.active, moved: false, before: this.range };
+    // keep getting the moves when the pointer leaves the graph
+    this.box.setPointerCapture(e.pointerId);
+  }
+
+  dragMove(e) {
+    const d = this.drag;
+    if (!d) return;
+    if (!d.moved && Math.abs(e.clientX - d.x) < 5) return;
+    d.moved = true;
+    this.box.classList.add('selecting');
+    this.selectBetween(d.from, this.active);
+  }
+
+  // A click without a drag clears the range; a drag the browser took over for scrolling puts
+  // back the range from before it.
+  dragEnd(cancelled) {
+    const d = this.drag;
+    this.drag = null;
+    this.box.classList.remove('selecting');
+    if (!d) return;
+    if (cancelled) { if (d.moved) this.setRange(d.before); }
+    else if (!d.moved) this.setRange(null);
+  }
+
+  selectBetween(i, j) {
+    if (i === j) { this.setRange(null); return; }
+    const [a, b] = i < j ? [i, j] : [j, i];
+    this.setRange({ a: this.points[a].t, b: this.points[b].t });
+  }
+
+  setRange(range) {
+    const old = this.range;
+    this.range = range;
+    this.drawRange();
+    if (range?.a !== old?.a || range?.b !== old?.b) this.onRange?.(range);
+  }
+
+  drawRange() {
+    if (!this.band) return;
+    const r = this.range;
+    this.band.setAttribute('visibility', r ? 'visible' : 'hidden');
+    if (!r) return;
+    const x0 = Math.round(this.geom.x(r.a)) + 0.5, x1 = Math.round(this.geom.x(r.b)) + 0.5;
+    this.bandRect.setAttribute('x', x0);
+    this.bandRect.setAttribute('width', Math.max(0, x1 - x0));
+    this.bandEdges.forEach((line, k) => { line.setAttribute('x1', k ? x1 : x0); line.setAttribute('x2', k ? x1 : x0); });
   }
 
   setActive(i, force) {
