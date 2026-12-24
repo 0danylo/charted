@@ -1,5 +1,6 @@
-// Made-up graphs a first visit starts with, one in each style. They count back from today,
-// so they always end near the present. The same seed gives the same shapes every time.
+// Made-up graphs: a first visit starts with them, and "Import an example file" brings in the same
+// set. They count back from today, so they always end near the present, and the same day gives the
+// same values, so importing them again merges into the ones already there.
 
 function rng(seed) {
   let s = seed >>> 0;
@@ -69,24 +70,6 @@ export function exampleGraphs(now = Date.now()) {
     }
   }
 
-  return [weight, sleep, mood, savings];
-}
-
-// What "Import an example file" brings in: graphs not among the ones above, so importing adds
-// new graphs. The same day gives the same values, so importing it twice merges into them.
-export function exampleImport(now = Date.now()) {
-  const r = rng(20261223);
-  const noise = (size) => (r() + r() + r() - 1.5) * size;
-  const at = (daysAgo, fromHour, toHour) => {
-    const d = new Date(now);
-    d.setDate(d.getDate() - daysAgo);
-    const minutes = Math.floor(fromHour * 60 + r() * (toHour - fromHour) * 60);
-    d.setHours(Math.floor(minutes / 60), minutes % 60, 0, 0);
-    return d.getTime();
-  };
-  const graph = (name, style) => ({ name, style, values: new Map() });
-  const put = (g, t, v) => { if (t <= now) g.values.set(t, v); };
-
   // Steps each evening for two months, more on weekends, none for the nine days the phone was
   // broken.
   const steps = graph('Steps', 'line');
@@ -109,5 +92,5 @@ export function exampleImport(now = Date.now()) {
   let read = 0;
   for (let i = 330; i >= 0; i -= 5 + Math.floor(r() ** 1.5 * 60)) put(books, at(i, 20, 23), ++read);
 
-  return [steps, coffee, books];
+  return [weight, sleep, mood, savings, steps, coffee, books];
 }

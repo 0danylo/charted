@@ -23,10 +23,15 @@
       <p class="lede">Track numbers over time. Your graphs are saved in this browser.</p>
     </header>
 
+    <div class="examples-note" id="examples-note" role="note" hidden>
+      <p class="big">These are example graphs</p>
+      <p>The values are made up, to show what Charted does.</p>
+      <button class="btn" type="button" id="remove-examples">Remove examples</button>
+    </div>
+
     <section>
       <h2>Graphs</h2>
       <ul class="graphs" id="graphs"></ul>
-      <p class="hint" id="examples-note" hidden>These are example graphs. <button class="linkish" type="button" id="remove-examples">Remove examples</button></p>
       <form class="save" id="new-graph" autocomplete="off">
         <input type="text" id="new-name" placeholder="New graph name" maxlength="80" aria-label="New graph name">
         <button class="btn" type="submit" id="create" disabled>Create</button>
