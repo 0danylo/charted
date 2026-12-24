@@ -63,13 +63,15 @@ body {
 .title .up:hover { opacity: 1; }
 .title .up svg { width: 22px; height: 22px; }
 .title .sep { margin: 0 10px; color: #5c5c60; }
-/* The other tools, top right; wraps under the title if the name is too long */
-/* The other tools, in the top-right corner: of the graph side on wide screens, scrolling with it, else of the page */
-.tools { position: absolute; top: 23px; right: 0; z-index: 1; display: flex; gap: 2px; }
-.tools a { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 5px; opacity: 0.8; }
-.tools a:hover, .tools a[aria-current] { opacity: 1; background: var(--panel-hover); }
-.tools svg { width: 17px; height: 17px; }
-@media (pointer: coarse) { .tools { top: 19px; } .tools a { width: 28px; height: 28px; } .tools svg { width: 20px; height: 20px; } }
+/* The tools, each in the same place in every tool; the one you are in is the small one. In the
+   top-right corner, as far from the top as from the right: of the graph side on wide screens
+   (scrolling with it, clear of its scrollbar), else of the page. */
+.tools { position: absolute; top: 19px; right: 19px; z-index: 1; display: flex; gap: 2px; }
+.tools a { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; opacity: 0.85; }
+.tools a:hover { opacity: 1; background: var(--panel-hover); }
+.tools svg { width: 22px; height: 22px; }
+.tools a[aria-current] { opacity: 1; }
+.tools a[aria-current] svg { width: 12px; height: 12px; }
 .lede { margin: 4px 0 0; color: var(--muted); }
 
 section { display: flex; flex-direction: column; gap: 9px; padding-top: 6px; }
@@ -197,6 +199,10 @@ input:hover { border-color: #55555a; }
 /* Right side */
 
 .stage { position: relative; min-width: 0; overflow-y: auto; padding: 24px 0 40px; }
+/* wide screens: out to the window's edge, so its scrollbar is there, like a page's */
+@media (min-width: 861px) {
+  .stage { margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px))); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+}
 
 .empty {
   display: grid;
@@ -211,8 +217,7 @@ input:hover { border-color: #55555a; }
 .empty .btn { margin-top: 12px; }
 
 .graph { display: flex; flex-direction: column; gap: 16px; }
-.title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-right: 102px; }
-@media (pointer: coarse) { .title-row { padding-right: 134px; } }
+.title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-right: 133px; }
 .title-text { min-width: 0; }
 .title-row h2 { margin: 0; font-size: 30px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
 .stats { margin: 4px 0 0; color: var(--muted); font: 13px var(--mono); }
@@ -315,7 +320,7 @@ input:hover { border-color: #55555a; }
   .panel { overflow: visible; padding-right: 0; }
   .stage { position: static; overflow: visible; padding-top: 8px; }
   .title-row { padding-right: 0; }
-  .tools { right: max(16px, env(safe-area-inset-right, 0px)); }
+  .tools { right: max(19px, env(safe-area-inset-right, 0px)); }
   .empty { height: auto; padding: 32px 0; }
   .chart { height: clamp(260px, 50vh, 480px); }
 }
