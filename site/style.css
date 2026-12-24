@@ -20,6 +20,11 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+/* Until app.js has drawn the graphs, show only the title: otherwise the sections below it
+   appear first and jump down when the example note and graph list are put in above them.
+   Shown anyway after 3 s, in case the script never runs. */
+.booting .panel > :not(header), .booting .stage { visibility: hidden; animation: boot-reveal 0s 3s forwards; }
+@keyframes boot-reveal { to { visibility: visible; } }
 html, body { height: 100%; }
 body {
   margin: 0;
