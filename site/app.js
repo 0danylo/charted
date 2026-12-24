@@ -44,11 +44,14 @@ let graphs = parse(localStorage.getItem(KEY) || '');
 if (localStorage.getItem(KEY) === null) addExamples();
 let current = graphs.find((g) => g.name === localStorage.getItem(SELECTED)) || graphs[0] || null;
 
+// Adds the example graphs, leaving out any whose name one of your graphs already has. Returns
+// the first one, to select.
 function addExamples() {
-  const examples = exampleGraphs();
+  const examples = exampleGraphs().filter((g) => !graphs.some((h) => h.name === g.name));
   graphs.push(...examples);
   markExamples(examples.map((g) => g.name));
   save();
+  return examples[0] || current || graphs[0] || null;
 }
 
 function markExamples(names) {
@@ -159,6 +162,7 @@ function renderList() {
   const anyExamples = graphs.some((g) => examples.includes(g.name));
   if (examples.length && !anyExamples) localStorage.removeItem(EXAMPLES);
   $('examples-note').hidden = !anyExamples;
+  $('try-example').hidden = anyExamples;
   $('graphs').replaceChildren(...graphs.map((g) => {
     const li = document.createElement('li');
     const b = document.createElement('button');
@@ -305,10 +309,7 @@ $('remove-examples').addEventListener('click', () => {
   if (!current) newName.focus();
 });
 
-$('load-examples').addEventListener('click', () => {
-  addExamples();
-  select(graphs[0]);
-});
+for (const id of ['load-examples', 'try-example']) $(id).addEventListener('click', () => select(addExamples()));
 
 // --- backup ---------------------------------------------------------------
 
@@ -324,32 +325,24 @@ $('export').addEventListener('click', () => {
 });
 
 // Adds the graphs in a backup file. Graphs with a name already here get the file's values
-// added to them. The example file goes through the same steps, except that it never adds to a
-// graph of yours, and the graphs it brings in count as examples, so Remove examples clears them.
-function importText(fileName, text, example = false) {
-  let incoming = parse(text);
-  if (example) {
-    const ex = exampleNames();
-    incoming = incoming.filter((g) => ex.includes(g.name) || !graphs.some((h) => h.name === g.name));
-  }
+// added to them.
+function importText(fileName, text) {
+  const incoming = parse(text);
   const note = $('file-note');
   if (!incoming.length) {
     note.textContent = `No graphs found in ${fileName}.`;
     return;
   }
-  let added = 0, count = 0, first = null;
-  const names = [];
+  let added = 0, count = 0;
   for (const g of incoming) {
-    let have = graphs.find((h) => h.name === g.name);
+    const have = graphs.find((h) => h.name === g.name);
     if (have) for (const [t, v] of g.values) have.values.set(t, v);
-    else { graphs.push(g); added++; have = g; names.push(g.name); }
-    first ||= have;
+    else { graphs.push(g); added++; }
     count += g.values.size;
   }
-  if (example) markExamples(names);
   save();
   note.textContent = `From ${fileName}: ${plural(added, 'new graph')}, ${plural(count, 'value')}.`;
-  select(example ? first : current || graphs[0]);
+  select(current || graphs[0]);
 }
 
 $('import').addEventListener('click', () => $('import-file').click());
@@ -359,9 +352,6 @@ $('import-file').addEventListener('change', async (e) => {
   if (!file) return;
   importText(file.name, await file.text());
 });
-
-// The example is written out in the backup format first, so it tests the same reading code.
-$('import-example').addEventListener('click', () => importText('example.txt', serialize(exampleGraphs()), true));
 
 // Another tab changed the data.
 window.addEventListener('storage', (e) => {

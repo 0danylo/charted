@@ -67,6 +67,7 @@ section { display: flex; flex-direction: column; gap: 9px; padding-top: 6px; }
 .examples-note p { margin: 0; color: var(--muted); }
 .examples-note .big { color: var(--text); font-size: 17px; font-weight: 600; }
 .examples-note .btn { justify-self: start; margin-top: 8px; }
+.try { align-self: flex-start; }
 section h2 {
   margin: 0;
   color: var(--muted);
@@ -134,8 +135,6 @@ input:hover { border-color: #55555a; }
 .field { display: flex; flex-direction: column; gap: 4px; }
 .field > label, .field .label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-weight: 500; }
 
-.foot { margin: 0; color: var(--muted); font-size: 12px; }
-.foot a { color: var(--accent); }
 
 /* Graph list */
 
