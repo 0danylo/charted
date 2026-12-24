@@ -1,6 +1,5 @@
-// Made-up graphs: a first visit starts with them, and "Import an example file" brings in the same
-// set. They count back from today, so they always end near the present, and the same day gives the
-// same values, so importing them again merges into the ones already there.
+// Made-up graphs: a first visit starts with them, and "Try an example" brings them back. They
+// count back from today, so they always end near the present.
 
 function rng(seed) {
   let s = seed >>> 0;
@@ -29,30 +28,11 @@ export function exampleGraphs(now = Date.now()) {
   const graph = (name, style) => ({ name, style, values: new Map() });
   const put = (g, t, v) => { if (t <= now) g.values.set(t, v); };
 
-  // Weigh-ins slowly going down: once or twice a week at first, then most mornings, with three
-  // weeks away in the middle.
-  const weight = graph('Weight', 'line');
-  const kg = (i) => roundTo(178.5 + 8.5 * (i / 150) ** 0.9 + 0.8 * Math.sin(i / 11) + noise(0.9), 0.1);
-  for (let i = 150; i >= 100; i -= 3 + Math.floor(r() * 6)) put(weight, at(i, 6.75, 8.25), kg(i));
-  for (let i = 99; i >= 0; i--) {
-    if ((i <= 69 && i >= 48) || r() < 0.15) continue;
-    put(weight, at(i, 6.75, 8.25), kg(i));
-  }
-
   // Hours slept, noted each morning for the last month, except for a week away.
   const sleep = graph('Sleep', 'lineWithPoints');
   for (let i = 30; i >= 0; i--) {
     if ((i <= 18 && i >= 12) || r() < 0.1) continue;
     put(sleep, at(i, 7, 8.5), clamp(roundTo(7.2 + 0.6 * Math.sin(i / 3.3) + noise(1.6), 0.25), 4.5, 9.5));
-  }
-
-  // A 1 to 5 rating each evening in runs of a few days, with gaps of up to two weeks between.
-  const mood = graph('Mood', 'points');
-  for (let i = 75; i >= 0;) {
-    for (let run = 3 + Math.floor(r() * 7); run > 0 && i >= 0; run--, i--) {
-      put(mood, at(i, 18, 22), clamp(Math.round(3.4 + 0.9 * Math.sin(i / 8) + noise(2)), 1, 5));
-    }
-    i -= 2 + Math.floor(r() * 13);
   }
 
   // A balance that changes on paydays and the odd big expense.
@@ -79,18 +59,5 @@ export function exampleGraphs(now = Date.now()) {
     put(steps, t, Math.max(900, Math.round(7200 + (weekend ? 2600 : 0) + noise(5200))));
   }
 
-  // Cups of coffee on workdays only, so each weekend leaves a gap.
-  const coffee = graph('Coffee', 'points');
-  for (let i = 45; i >= 0; i--) {
-    const t = at(i, 15, 18);
-    if ([0, 6].includes(new Date(t).getDay())) continue;
-    put(coffee, t, clamp(Math.round(2 + noise(2.6)), 0, 5));
-  }
-
-  // Books finished this year: some a week apart, some two months apart.
-  const books = graph('Books read', 'step');
-  let read = 0;
-  for (let i = 330; i >= 0; i -= 5 + Math.floor(r() ** 1.5 * 60)) put(books, at(i, 20, 23), ++read);
-
-  return [weight, sleep, mood, savings, steps, coffee, books];
+  return [steps, sleep, savings];
 }
