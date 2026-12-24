@@ -50,15 +50,25 @@ body {
   gap: 14px;
   min-width: 0;
   overflow-y: auto;
-  padding: 18px 6px 28px 0;
+  /* 6 px each side so focus outlines are not cut off by the scrolling; the negative margin keeps
+     the content where it was */
+  margin-left: -6px;
+  padding: 18px 6px 28px 6px;
 }
 
-h1 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
-/* "Projects / Charted", as on the other project pages */
-.title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; font-size: 18px; }
-.title .up { color: var(--muted); text-decoration: none; }
+/* Title: a home icon, then the tool's name; the same on every tool */
+.title { display: flex; flex-wrap: wrap; align-items: center; font: 21px/1.45 system-ui, sans-serif; }
+.title h1 { margin: 0; font: inherit; font-weight: 700; letter-spacing: normal; }
+.title .up { display: flex; color: var(--muted); }
 .title .up:hover { color: var(--text); }
-.title .sep { color: var(--faint); }
+.title .up svg { width: 22px; height: 22px; }
+.title .sep { margin: 0 10px; color: #5c5c60; }
+/* The other tools, top right; wraps under the title if the name is too long */
+.tools { display: flex; gap: 2px; margin-left: auto; padding-left: 6px; }
+.tools a { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 5px; opacity: 0.8; }
+.tools a:hover { opacity: 1; background: var(--panel-hover); }
+.tools svg { width: 17px; height: 17px; }
+@media (pointer: coarse) { .tools a { width: 28px; height: 28px; } .tools svg { width: 20px; height: 20px; } }
 .lede { margin: 4px 0 0; color: var(--muted); }
 
 section { display: flex; flex-direction: column; gap: 9px; padding-top: 6px; }
