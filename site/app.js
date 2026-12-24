@@ -108,6 +108,62 @@ rows.addEventListener('pointerover', (e) => {
 });
 rows.addEventListener('pointerleave', () => chart.setActive(-1));
 
+// --- graph height ------------------------------------------------------------
+// Dragging the handle under the graph sets its height, saved in this browser at once.
+// Double-click resets it to fit the window again.
+
+const HEIGHT = 'charted.height';
+const MIN_H = 200, MAX_H = 2000;
+const chartBox = $('chart'), grip = $('resize');
+const chartHeight = () => chartBox.getBoundingClientRect().height;
+
+// h null: back to the height that fits the window. keep: save it (or forget it, for null).
+function setHeight(h, keep) {
+  if (h !== null) h = Math.round(Math.min(MAX_H, Math.max(MIN_H, h)));
+  if (h === null) chartBox.style.removeProperty('height');
+  else chartBox.style.height = `${h}px`;
+  if (keep) {
+    if (h === null) localStorage.removeItem(HEIGHT);
+    else localStorage.setItem(HEIGHT, String(h));
+  }
+  grip.setAttribute('aria-valuenow', String(Math.round(chartHeight())));
+}
+
+const savedHeight = Number(localStorage.getItem(HEIGHT));
+if (savedHeight) setHeight(savedHeight, false);
+
+grip.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0) return;
+  e.preventDefault();
+  grip.setPointerCapture(e.pointerId);
+  const y0 = e.clientY, h0 = chartHeight();
+  const drag = new AbortController();
+  grip.classList.add('dragging');
+  document.body.classList.add('resizing');
+  grip.addEventListener('pointermove', (ev) => setHeight(h0 + ev.clientY - y0, false), { signal: drag.signal });
+  const end = () => {
+    drag.abort();
+    grip.classList.remove('dragging');
+    document.body.classList.remove('resizing');
+    setHeight(chartHeight(), true);
+  };
+  grip.addEventListener('pointerup', end, { signal: drag.signal });
+  grip.addEventListener('pointercancel', end, { signal: drag.signal });
+});
+grip.addEventListener('dblclick', () => setHeight(null, true));
+grip.addEventListener('focus', () => grip.setAttribute('aria-valuenow', String(Math.round(chartHeight()))));
+grip.addEventListener('keydown', (e) => {
+  const step = e.shiftKey ? 100 : 20;
+  const to = { ArrowUp: chartHeight() - step, ArrowDown: chartHeight() + step, Home: MIN_H, End: MAX_H }[e.key];
+  if (to === undefined) return;
+  e.preventDefault();
+  setHeight(to, true);
+});
+// another tab changed it
+window.addEventListener('storage', (e) => {
+  if (e.key === HEIGHT) setHeight(e.newValue ? Number(e.newValue) : null, false);
+});
+
 function renderGraph() {
   $('no-graphs').hidden = !!current;
   $('graph').hidden = !current;
@@ -171,7 +227,7 @@ function renderGraph() {
 function renderList() {
   const examples = exampleNames();
   const anyExamples = graphs.some((g) => examples.includes(g.name));
-  $('examples-note').hidden = !anyExamples;
+  $('remove-examples').hidden = !anyExamples;
   // offered only while it would add something
   $('try-example').hidden = anyExamples || EXAMPLE_NAMES.every((n) => graphs.some((g) => g.name === n));
   $('graphs').replaceChildren(...graphs.map((g) => {
