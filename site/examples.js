@@ -28,15 +28,15 @@ export function exampleGraphs(now = Date.now()) {
   const graph = (name, style) => ({ name, style, values: new Map() });
   const put = (g, t, v) => { if (t <= now) g.values.set(t, v); };
 
-  // Hours slept, noted each morning for the last month, except for a week away.
-  const sleep = graph('Sleep', 'lineWithPoints');
+  // How well you slept, out of 10, noted each morning for the last month, except for a week away.
+  const sleep = graph('Sleep quality', 'lineWithPoints');
   for (let i = 30; i >= 0; i--) {
     if ((i <= 18 && i >= 12) || r() < 0.1) continue;
     put(sleep, at(i, 7, 8.5), clamp(roundTo(7.2 + 0.6 * Math.sin(i / 3.3) + noise(1.6), 0.25), 4.5, 9.5));
   }
 
   // A balance that changes on paydays and the odd big expense.
-  const savings = graph('Savings', 'step');
+  const savings = graph('Savings acct', 'step');
   let balance = 3200;
   for (let i = 365; i >= 0; i--) {
     const d = new Date(now);

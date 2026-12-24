@@ -59,11 +59,10 @@
       <h2>Style</h2>
       <div class="segmented" role="radiogroup" aria-label="Style">
         <input type="radio" name="style" id="style-line" value="line"><label for="style-line">Line</label>
-        <input type="radio" name="style" id="style-both" value="lineWithPoints"><label for="style-both">Line and points</label>
+        <input type="radio" name="style" id="style-both" value="lineWithPoints"><label for="style-both">Line + points</label>
         <input type="radio" name="style" id="style-points" value="points"><label for="style-points">Points</label>
         <input type="radio" name="style" id="style-step" value="step"><label for="style-step">Steps</label>
       </div>
-      <button class="btn solo" type="button" id="delete-graph">Delete graph</button>
     </section>
 
     <section>
@@ -78,7 +77,6 @@
   </aside>
 
   <main class="stage">
-    <nav class="tools" aria-label="Tools"><a href="https://0danylo.github.io/spotify-tools/" aria-label="Spotify tools" title="Spotify tools"><svg viewBox="5 5 22 22" aria-hidden="true"><g fill="#3ecf8e"><rect x="6" y="6" width="13" height="13" rx="1.2"/><rect x="20" y="6" width="6" height="6" rx="1.2"/><rect x="20" y="13" width="6" height="6" rx="1.2"/><rect x="6" y="20" width="6" height="6" rx="1.2"/><rect x="13" y="20" width="6" height="6" rx="1.2"/><rect x="20" y="20" width="6" height="6" rx="1.2"/></g></svg></a><a href="https://0danylo.github.io/charted/" aria-current="page" aria-label="Charted" title="Charted"><svg viewBox="3 2.5 26 26" aria-hidden="true"><g fill="#338ced"><polyline points="6,23 12,15 18.5,19 26,8" fill="none" stroke="#338ced" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="6" cy="23" r="3"/><circle cx="12" cy="15" r="3"/><circle cx="18.5" cy="19" r="3"/><circle cx="26" cy="8" r="3"/></g></svg></a><a href="https://0danylo.github.io/chaos-game/" aria-label="Chaos game" title="Chaos game"><svg viewBox="4 3 24 24" aria-hidden="true"><path fill="#7db5d0" d="M16 5l-2.75 5h5.5zM13.25 10l-2.75 5h5.5zM18.75 10l-2.75 5h5.5zM10.5 15l-2.75 5h5.5zM7.75 20l-2.75 5h5.5zM13.25 20l-2.75 5h5.5zM21.5 15l-2.75 5h5.5zM18.75 20l-2.75 5h5.5zM24.25 20l-2.75 5h5.5z"/></svg></a><a href="https://0danylo.github.io/chaos-game-3d/" aria-label="Chaos game 3D" title="Chaos game 3D"><svg viewBox="4 2.5 24 24" aria-hidden="true"><g fill="#b49cf0"><path d="M16 4.5 4.5 24.5 16 18.5Z"/><path fill-opacity="0.62" d="M16 4.5V18.5L27.5 24.5Z"/><path fill-opacity="0.35" d="M4.5 24.5H27.5L16 18.5Z"/></g></svg></a></nav>
     <div class="empty" id="no-graphs" hidden>
       <p><b>No graphs yet</b></p>
       <p>Name one under Graphs to start.</p>
@@ -91,6 +89,7 @@
           <h2 id="title"></h2>
           <p class="stats" id="stats"></p>
         </div>
+        <button class="btn" type="button" id="delete-graph">Delete graph</button>
       </div>
 
       <div class="chart" id="chart" tabindex="0">
