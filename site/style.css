@@ -63,15 +63,17 @@ body {
 .title .up:hover { color: var(--text); }
 .title .up svg { width: 22px; height: 22px; }
 .title .sep { margin: 0 10px; color: #5c5c60; }
-/* The tools, each in the same place in every tool; the one you are in is the small one. In the
-   top-right corner, as far from the top as from the right: of the graph side on wide screens
-   (scrolling with it, clear of its scrollbar), else of the page. */
-.tools { position: absolute; top: 19px; right: 19px; z-index: 1; display: flex; gap: 2px; }
-.tools a { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; opacity: 0.85; }
+/* The tools, each in the same place in every tool, in the projects page's order; the one you are
+   in is the small one, with a grey triangle pointing at it. In the top-right corner, as far from
+   the top as from the right: a column beside the graph on wide screens (scrolling with it, clear
+   of its scrollbar), else a row in the page's corner. */
+.tools { position: absolute; top: 19px; right: 19px; z-index: 1; display: flex; flex-direction: column; gap: 2px; }
+.tools a { position: relative; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 6px; opacity: 0.85; }
 .tools a:hover { opacity: 1; background: var(--panel-hover); }
-.tools svg { width: 22px; height: 22px; }
+.tools svg { width: 30px; height: 30px; }
 .tools a[aria-current] { opacity: 1; }
 .tools a[aria-current] svg { width: 12px; height: 12px; }
+.tools a[aria-current]::before { content: ""; position: absolute; left: 3px; top: calc(50% - 5px); width: 6px; height: 10px; background: var(--muted); clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .lede { margin: 4px 0 0; color: var(--muted); }
 
 section { display: flex; flex-direction: column; gap: 9px; padding-top: 6px; }
@@ -199,9 +201,11 @@ input:hover { border-color: #55555a; }
 /* Right side */
 
 .stage { position: relative; min-width: 0; overflow-y: auto; padding: 24px 0 40px; }
-/* wide screens: out to the window's edge, so its scrollbar is there, like a page's */
+/* wide screens: out to the window's edge, so its scrollbar is there, like a page's; the tools
+   column is in the space on the right */
 @media (min-width: 861px) {
-  .stage { margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px))); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .stage { margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px))); padding-right: calc(max(19px, env(safe-area-inset-right, 0px)) + 48px); }
+  .tools { right: max(19px, env(safe-area-inset-right, 0px)); }
 }
 
 .empty {
@@ -217,7 +221,7 @@ input:hover { border-color: #55555a; }
 .empty .btn { margin-top: 12px; }
 
 .graph { display: flex; flex-direction: column; gap: 16px; }
-.title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-right: 133px; }
+.title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .title-text { min-width: 0; }
 .title-row h2 { margin: 0; font-size: 30px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
 .stats { margin: 4px 0 0; color: var(--muted); font: 13px var(--mono); }
@@ -319,8 +323,10 @@ input:hover { border-color: #55555a; }
   .app { display: block; height: auto; }
   .panel { overflow: visible; padding-right: 0; }
   .stage { position: static; overflow: visible; padding-top: 8px; }
-  .title-row { padding-right: 0; }
-  .tools { right: max(19px, env(safe-area-inset-right, 0px)); }
+  .tools { right: max(19px, env(safe-area-inset-right, 0px)); flex-direction: row; }
+  .tools a { width: 28px; height: 28px; }
+  .tools svg { width: 22px; height: 22px; }
+  .tools a[aria-current]::before { left: calc(50% - 4px); top: auto; bottom: 1px; width: 8px; height: 5px; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
   .empty { height: auto; padding: 32px 0; }
   .chart { height: clamp(260px, 50vh, 480px); }
 }
