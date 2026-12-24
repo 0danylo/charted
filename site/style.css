@@ -59,8 +59,8 @@ body {
 /* Title: a home icon, then the tool's name; the same on every tool */
 .title { display: flex; flex-wrap: wrap; align-items: center; font: 21px/1.45 system-ui, sans-serif; }
 .title h1 { margin: 0; font: inherit; font-weight: 700; letter-spacing: normal; }
-.title .up { display: flex; color: var(--muted); }
-.title .up:hover { color: var(--text); }
+.title .up { display: flex; opacity: 0.85; }
+.title .up:hover { opacity: 1; }
 .title .up svg { width: 22px; height: 22px; }
 .title .sep { margin: 0 10px; color: #5c5c60; }
 /* The other tools, top right; wraps under the title if the name is too long */
