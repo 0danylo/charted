@@ -6,6 +6,9 @@ import { exampleGraphs } from './examples.js';
 const KEY = 'charted.data';
 const SELECTED = 'charted.selected';
 const EXAMPLES = 'charted.examples';   // names of the example graphs, while they are here
+// "Start at zero" is on for every graph unless turned off; this lists the graphs it is off for.
+// It stays in this browser: the data.txt format has no place for it.
+const NOT_ZERO = 'charted.notFromZero';
 const STYLES = ['line', 'lineWithPoints', 'points', 'step'];
 
 const $ = (id) => document.getElementById(id);
@@ -47,6 +50,7 @@ if (localStorage.getItem(KEY) === null) addExamples();
 // another tab's copy of the graphs can be behind, and pruning against it wiped the record of
 // examples it had just added.
 setExamples(exampleNames().filter((n) => graphs.some((g) => g.name === n)));
+setNotZero(notZero().filter((n) => graphs.some((g) => g.name === n)));
 let current = graphs.find((g) => g.name === localStorage.getItem(SELECTED)) || graphs[0] || null;
 
 // Adds the example graphs, leaving out any whose name one of your graphs already has. Returns
@@ -75,6 +79,25 @@ function exampleNames() {
   } catch {
     return [];
   }
+}
+
+function notZero() {
+  try {
+    return JSON.parse(localStorage.getItem(NOT_ZERO)) || [];
+  } catch {
+    return [];
+  }
+}
+
+function setNotZero(names) {
+  if (JSON.stringify(names) === JSON.stringify(notZero())) return;
+  if (names.length) localStorage.setItem(NOT_ZERO, JSON.stringify(names));
+  else localStorage.removeItem(NOT_ZERO);
+}
+
+const fromZero = (g) => !notZero().includes(g.name);
+function setFromZero(name, on) {
+  setNotZero([...notZero().filter((n) => n !== name), ...(on ? [] : [name])]);
 }
 
 function save() {
@@ -259,9 +282,15 @@ function renderGraph() {
   chartBox.setAttribute('aria-label', points.length
     ? `${current.name}: ${parts[0]} from ${formatDate(points[0].t)} to ${formatDate(points[points.length - 1].t)}. The table below lists them. Shift and the arrow keys select a range.`
     : `${current.name}: no values yet`);
-  chart.update(points, current.style);
+  const zero = fromZero(current);
+  chart.update(points, current.style, zero);
 
   for (const input of document.querySelectorAll('input[name="style"]')) input.checked = input.value === current.style;
+  // it only changes the graph when every value is above zero
+  const zeroBox = $('zero');
+  zeroBox.checked = zero;
+  zeroBox.disabled = !points.length || Math.min(...points.map((p) => p.v)) <= 0;
+  $('zero-label').title = zeroBox.disabled ? 'For graphs whose values are all above zero.' : '';
 
   // Newest first; data-i is the point's index in the chart.
   rows.replaceChildren(...points.map((p, i) => {
@@ -295,7 +324,7 @@ function renderGraph() {
 // --- graph list -----------------------------------------------------------
 
 function renderList() {
-  const examples = exampleNames();
+  const examples = exampleNames(), loose = notZero();
   const anyExamples = graphs.some((g) => examples.includes(g.name));
   $('remove-examples').hidden = !anyExamples;
   // offered only while it would add something
@@ -312,7 +341,7 @@ function renderList() {
     const latest = document.createElement('span');
     latest.className = 'latest';
     latest.textContent = points.length ? formatValue(points[points.length - 1].v) : '';
-    b.append(name, sparkline(points, g.style), latest);
+    b.append(name, sparkline(points, g.style, !loose.includes(g.name)), latest);
     b.addEventListener('click', () => select(g));
     li.appendChild(b);
     return li;
@@ -348,6 +377,7 @@ $('new-graph').addEventListener('submit', (e) => {
   const g = { name: newName.value.trim(), style, values: new Map() };
   graphs.push(g);
   save();
+  setFromZero(g.name, true);
   newName.value = '';
   checkName();
   select(g);
@@ -411,6 +441,12 @@ for (const input of document.querySelectorAll('input[name="style"]')) {
   });
 }
 
+$('zero').addEventListener('change', (e) => {
+  if (!current) return;
+  setFromZero(current.name, e.target.checked);
+  render();
+});
+
 // --- delete graph: press twice ------------------------------------------
 
 const delGraph = $('delete-graph');
@@ -432,6 +468,7 @@ delGraph.addEventListener('click', () => {
   graphs.splice(i, 1);
   save();
   setExamples(exampleNames().filter((n) => n !== current.name));
+  setFromZero(current.name, true);
   select(graphs[Math.min(i, graphs.length - 1)] || null);
   if (!current) newName.focus();
 });
@@ -442,6 +479,7 @@ $('remove-examples').addEventListener('click', () => {
   const examples = exampleNames();
   graphs = graphs.filter((g) => !examples.includes(g.name));
   localStorage.removeItem(EXAMPLES);
+  setNotZero(notZero().filter((n) => !examples.includes(n)));
   save();
   select(graphs.includes(current) ? current : graphs[0] || null);
   if (!current) newName.focus();
@@ -494,6 +532,7 @@ $('import-file').addEventListener('change', async (e) => {
 // Another tab changed the data.
 window.addEventListener('storage', (e) => {
   if (e.key === EXAMPLES) renderList();
+  if (e.key === NOT_ZERO) render();
   if (e.key !== KEY) return;
   const name = current?.name;
   graphs = parse(e.newValue || '');

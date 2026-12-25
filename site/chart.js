@@ -1,6 +1,7 @@
 // Time chart drawn as SVG: value axis on the left, time along the bottom, a crosshair that
 // snaps to the nearest point, and the arrow keys to step through points. Dragging across it, or
 // Shift with the arrow keys, selects the values between two points; a click or Escape clears it.
+// The value axis can start at zero, for graphs whose values are all above zero.
 
 const NS = 'http://www.w3.org/2000/svg';
 const MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR;
@@ -119,10 +120,11 @@ function timeTicks(t0, t1, count) {
 const measure = document.createElement('canvas').getContext('2d');
 
 // The ranges both the chart and the list preview draw in: value axis rounded out to its ticks,
-// time padded 2% each side.
-function frame(points, count) {
+// from zero when zero is set and every value is above it; time padded 2% each side.
+function frame(points, count, zero) {
   let lo = Infinity, hi = -Infinity;
   for (const p of points) { lo = Math.min(lo, p.v); hi = Math.max(hi, p.v); }
+  if (zero && lo > 0) lo = 0;
   const vt = valueTicks(lo, hi, count, points.every((p) => Number.isInteger(p.v)));
   let t0 = points[0].t, t1 = points[points.length - 1].t;
   if (t0 === t1) { t0 -= 12 * HOUR; t1 += 12 * HOUR; }
@@ -135,6 +137,7 @@ export class Chart {
     Object.assign(this, { box, svg, tip, tipValue, tipWhen, empty, onActive, onRange });
     this.points = [];
     this.type = 'line';
+    this.zero = true;
     this.active = -1;
     this.range = null;   // { a, b }: the times of the first and last selected values
     new ResizeObserver(() => this.render()).observe(box);
@@ -152,10 +155,11 @@ export class Chart {
     box.addEventListener('keydown', (e) => this.key(e));
   }
 
-  // points: [{t, v}] sorted by time
-  update(points, type) {
+  // points: [{t, v}] sorted by time. zero: start the value axis at zero if every value is above it.
+  update(points, type, zero) {
     this.points = points;
     this.type = type;
+    this.zero = zero;
     this.anchor = null;
     if (this.active >= points.length) this.active = -1;
     this.render();
@@ -175,7 +179,7 @@ export class Chart {
     const top = 20, bottom = 36, right = 24;
     const plotH = H - top - bottom;
 
-    const { vt, t0, t1 } = frame(points, Math.max(2, Math.floor(plotH / 56)));
+    const { vt, t0, t1 } = frame(points, Math.max(2, Math.floor(plotH / 56)), this.zero);
 
     measure.font = '12px ' + getComputedStyle(document.body).getPropertyValue('--mono');
     const labelW = Math.max(...vt.ticks.map((t) => measure.measureText(t.label).width));
@@ -360,10 +364,10 @@ export class Chart {
 // The list's small preview: the chart itself, shrunk. Same points, same value and time ranges,
 // same style; only the axes and labels are left out.
 const SW = 84, SH = 28;
-export function sparkline(points, type) {
+export function sparkline(points, type, zero) {
   const svg = svgEl('svg', { viewBox: `0 0 ${SW} ${SH}`, 'aria-hidden': 'true' });
   if (!points.length) return svg;
-  const { vt, t0, t1 } = frame(points, 8);
+  const { vt, t0, t1 } = frame(points, 8, zero);
   const pad = 1.5;
   const x = (t) => ((t - t0) / (t1 - t0)) * SW;
   const y = (v) => pad + ((vt.hi - v) / (vt.hi - vt.lo)) * (SH - 2 * pad);
