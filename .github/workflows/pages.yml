@@ -1,4 +1,4 @@
-# Publishes the web version in site/ to https://0danylo.github.io/charted/
+# Publishes the web version in site/, with icons/, to https://0danylo.github.io/charted/
 name: Web
 
 on:
@@ -20,9 +20,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - run: cp -r site _site && cp -r icons _site/
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: site
+          path: _site
 
   deploy:
     needs: upload
