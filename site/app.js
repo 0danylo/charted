@@ -148,8 +148,8 @@ const joined = (parts) => parts.flatMap((part, i) => {
 const decimals = (v) => Math.min(6, String(v).includes('e') ? 6 : (String(v).split('.')[1] || '').length);
 
 // For two or more values: the change from the first to the last, as a difference and as a
-// percentage of the first, then the average, lowest and highest. The difference is rounded to the
-// values' own decimals, the average to one more (none more from 1,000 up).
+// percentage of the first, then the sum, average, lowest and highest. The difference and the sum
+// are rounded to the values' own decimals, the average to one more (none more from 1,000 up).
 function summary(points) {
   const vs = points.map((p) => p.v);
   const dec = Math.max(...vs.map(decimals));
@@ -157,9 +157,10 @@ function summary(points) {
   const first = vs[0], diff = vs[vs.length - 1] - first;
   let change = num(dec, { signDisplay: 'exceptZero' }).format(diff);
   if (first !== 0) change += ` (${num(1, { style: 'percent', signDisplay: 'exceptZero' }).format(diff / Math.abs(first))})`;
-  const avg = vs.reduce((a, b) => a + b, 0) / vs.length;
+  const sum = vs.reduce((a, b) => a + b, 0), avg = sum / vs.length;
   return [
     `change ${change}`,
+    `sum ${num(dec).format(sum)}`,
     `avg ${num(Math.abs(avg) >= 1000 ? dec : Math.min(dec + 1, 2)).format(avg)}`,
     `min ${formatValue(Math.min(...vs))}`,
     `max ${formatValue(Math.max(...vs))}`,
