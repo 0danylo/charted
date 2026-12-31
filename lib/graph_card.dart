@@ -82,6 +82,8 @@ class GraphCardState extends State<GraphCard> {
                           ? white
                           : invisible,
                       width: 2,
+                      // Plain filled dots: the border is the fill's color. (With no
+                      // border, the chart draws no markers at all.)
                       marker: SparkChartMarker(
                           displayMode: SparkChartMarkerDisplayMode.all,
                           size: 8,
@@ -89,7 +91,7 @@ class GraphCardState extends State<GraphCard> {
                             GraphType.lineWithPoints,
                             GraphType.points,
                           ].contains(widget.type)
-                              ? darkColor
+                              ? white
                               : invisible,
                           borderWidth: 1,
                           borderColor: [
